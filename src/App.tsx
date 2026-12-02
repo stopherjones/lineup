@@ -312,8 +312,7 @@ export default function App() {
               {/* Right Specimen Showcase */}
               <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-[#DDD9CE] bg-white p-7 shadow-sm sm:p-8">
                 <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
-                  <span>Sample Specimen</span>
-                  <span>Character Studio</span>
+                  <span>Example</span>
                 </div>
 
                 <div className="my-5 flex flex-col items-center">
@@ -331,10 +330,6 @@ export default function App() {
                     </p>
                   </div>
                 </div>
-
-                <p className="text-center text-xs text-zinc-500">
-                  Modular character studio · Monday (3) to Sunday (7)
-                </p>
               </div>
             </div>
 
