@@ -149,8 +149,12 @@ export const BuilderStudio: React.FC<BuilderStudioProps> = ({
           <span>Memory Test</span>
           <span aria-hidden="true">·</span>
           <span>{isDaily ? `Edition #${editionNumber}` : 'Practice Run'}</span>
-          <span aria-hidden="true">·</span>
-          <span>{dateLabel}</span>
+          {isDaily && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{dateLabel}</span>
+            </>
+          )}
         </div>
         <h1 className="font-display mt-2 text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl text-balance">
           {prompt.headline}

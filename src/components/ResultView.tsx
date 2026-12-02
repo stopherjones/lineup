@@ -73,10 +73,16 @@ export const ResultView: React.FC<ResultViewProps> = ({
               </span>
               <span aria-hidden="true">·</span>
               <span>
-                {lineup.difficulty.dayName} ({lineup.difficulty.tierLabel})
+                {lineup.isDaily
+                  ? `${lineup.difficulty.dayName} (${lineup.difficulty.tierLabel})`
+                  : lineup.difficulty.tierLabel}
               </span>
-              <span aria-hidden="true">·</span>
-              <span>{lineup.dateLabel}</span>
+              {lineup.isDaily && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span>{lineup.dateLabel}</span>
+                </>
+              )}
               <span aria-hidden="true">·</span>
               <span className="font-mono-tabular">
                 Studied in {observationSeconds}s

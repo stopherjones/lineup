@@ -74,13 +74,19 @@ export const CarouselStage: React.FC<CarouselStageProps> = ({
       {/* Top Progress Strip */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-zinc-500">
-          <span>{isDaily ? `Edition #${editionNumber}` : 'Practice Lineup'}</span>
+          <span>{isDaily ? `Edition #${editionNumber}` : 'Practice Run'}</span>
           <span aria-hidden="true">·</span>
           <span>
-            {difficulty.dayName} ({difficulty.tierLabel})
+            {isDaily
+              ? `${difficulty.dayName} (${difficulty.tierLabel})`
+              : difficulty.tierLabel}
           </span>
-          <span aria-hidden="true">·</span>
-          <span>{dateLabel}</span>
+          {isDaily && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{dateLabel}</span>
+            </>
+          )}
           <span aria-hidden="true">·</span>
           <span className="font-mono-tabular text-zinc-900 font-semibold">
             Person {currentIndex + 1} of {characters.length}
