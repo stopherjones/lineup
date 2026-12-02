@@ -256,7 +256,7 @@ export function getLocalDateKey(date: Date = new Date()): string {
 }
 
 export function getEditionNumber(dateKey: string): number {
-  const epoch = new Date('2026-01-01T00:00:00Z').getTime();
+  const epoch = new Date('2026-12-02T00:00:00Z').getTime();
   const current = new Date(`${dateKey}T00:00:00Z`).getTime();
   const diffDays = Math.floor((current - epoch) / (1000 * 60 * 60 * 24));
   return Math.max(1, diffDays + 1);
