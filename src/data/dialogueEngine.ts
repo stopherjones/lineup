@@ -501,11 +501,31 @@ const SLICE_OF_LIFE_CONVERSATIONS: ConversationArc[] = [
   },
 ];
 
+const WITTY_STANDALONE_REMARKS: string[] = [
+  'I alphabetized my spice rack on Sunday and still feel unstoppable.',
+  'Honestly, Tuesdays deserve way better PR.',
+  'Left my umbrella at home, which basically guarantees a downpour.',
+  'My cat stared at the corner for ten minutes and now I am moving.',
+  'I only came out for postcards and somehow have three tote bags.',
+  'Still thinking about the time I waved back at someone waving behind me.',
+  'Nothing wakes you up faster than realizing you locked your keys inside.',
+  'Trying to remember if I turned the kettle off or just thought about tea.',
+  'I have a five-minute window before my coffee optimism wears off.',
+  'Someone just told me it is almost Friday and I believed them for a second.',
+  'My houseplant is thriving out of pure stubbornness.',
+  'I bring a paperback everywhere just to look thoughtful on trains.',
+  'Just heard two pigeons arguing over a crust—compelling drama.',
+  'Every shortcut I take adds twelve scenic minutes to my walk.',
+  'I swear the crosswalk button is purely decorative.',
+  'Remind me to buy basil, or I will be eating plain pasta again.',
+];
+
 export function assignLineupDialogue(
   characters: CharacterCard[],
   rng: Rng
 ): Map<number, AssignedSpeech> {
   const result = new Map<number, AssignedSpeech>();
+  let usedArc: ConversationArc | null = null;
 
   const propertyPairs = buildPropertyAwarePairs(characters, rng);
   const modeRoll = rng();
@@ -520,6 +540,7 @@ export function assignLineupDialogue(
       (c) => c.slotsNeeded <= characters.length
     );
     const arc = pick(availableArcs, rng);
+    usedArc = arc;
     const maxStart = characters.length - arc.slotsNeeded;
     const startIdx = Math.floor(rng() * (maxStart + 1));
     const participants = characters.slice(startIdx, startIdx + arc.slotsNeeded);
@@ -529,7 +550,7 @@ export function assignLineupDialogue(
     });
   }
 
-  // On larger casts (5–7 characters), add a second adjacent conversation if room allows
+  // On larger casts (5–7 characters), add a second distinct adjacent conversation if room allows
   const remainingAdjacentStart = characters.findIndex(
     (_, idx) =>
       idx < characters.length - 1 && !result.has(idx) && !result.has(idx + 1)
@@ -540,30 +561,44 @@ export function assignLineupDialogue(
     rng() < 0.65
   ) {
     const twoPersonArcs = SLICE_OF_LIFE_CONVERSATIONS.filter(
-      (c) => c.slotsNeeded === 2
+      (c) => c.slotsNeeded === 2 && c !== usedArc
     );
-    const arc = pick(twoPersonArcs, rng);
-    const lines = arc.build([
-      characters[remainingAdjacentStart],
-      characters[remainingAdjacentStart + 1],
-    ]);
-    result.set(remainingAdjacentStart, lines[0]);
-    result.set(remainingAdjacentStart + 1, lines[1]);
-  }
-
-  // Fill remaining characters up to a balanced speaking ratio with property-grounded remarks
-  const targetMaxSpeakers = Math.max(2, Math.ceil(characters.length * 0.72));
-  const remainingIndices = characters
-    .map((_, idx) => idx)
-    .filter((idx) => !result.has(idx));
-
-  for (const idx of remainingIndices) {
-    if (result.size >= targetMaxSpeakers) break;
-    const remarks = getTraitRemarksForPeep(characters[idx].peep, rng);
-    if (remarks.length > 0 && rng() < 0.75) {
-      result.set(idx, pick(remarks, rng));
+    if (twoPersonArcs.length > 0) {
+      const arc = pick(twoPersonArcs, rng);
+      const lines = arc.build([
+        characters[remainingAdjacentStart],
+        characters[remainingAdjacentStart + 1],
+      ]);
+      result.set(remainingAdjacentStart, lines[0]);
+      result.set(remainingAdjacentStart + 1, lines[1]);
     }
   }
+
+  // Shuffle standalone witty remarks so each remaining character gets a unique line
+  const shuffledWitty = [...WITTY_STANDALONE_REMARKS];
+  for (let i = shuffledWitty.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [shuffledWitty[i], shuffledWitty[j]] = [shuffledWitty[j], shuffledWitty[i]];
+  }
+  let wittyIdx = 0;
+
+  // Guarantee EVERY character in the lineup says something
+  characters.forEach((char, idx) => {
+    if (result.has(idx)) return;
+
+    const remarks = getTraitRemarksForPeep(char.peep, rng);
+    if (remarks.length > 0 && rng() < 0.6) {
+      result.set(idx, pick(remarks, rng));
+    } else {
+      const wittyLine =
+        shuffledWitty[wittyIdx % shuffledWitty.length];
+      wittyIdx++;
+      result.set(idx, {
+        text: wittyLine,
+        spoilsOwnTrait: false,
+      });
+    }
+  });
 
   return result;
 }
