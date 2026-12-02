@@ -235,8 +235,7 @@ export default function App() {
                   </div>
 
                   <h1 className="font-display mt-4 text-4xl font-bold tracking-tight text-zinc-950 sm:text-5xl text-balance leading-[1.12]">
-                    Observe {dailyLineup.difficulty.characterCount} faces.
-                    Rebuild one from memory.
+                    Look at the lineup of people. Recreate one from memory.
                   </h1>
 
                   <p className="mt-4 max-w-xl text-base leading-relaxed text-zinc-600">
@@ -245,9 +244,63 @@ export default function App() {
                     10-second portrait closely—then recreate the target character
                     from memory.
                   </p>
+                </div>
 
-                  {/* Weekly Curve Summary & Practice Difficulty Selector */}
-                  <div className="mt-7">
+                {/* Primary Actions */}
+                <div className="mt-8">
+                  <div className="flex flex-wrap items-center gap-3">
+                    {todayRecord?.completed ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={startDailyRun}
+                          className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 whitespace-nowrap shrink-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                        >
+                          <CheckCircle2
+                            className="h-4 w-4 text-emerald-400"
+                            aria-hidden="true"
+                          />
+                          <span>
+                            View Today&apos;s Result ({todayRecord.result.totalScore}/
+                            {todayRecord.result.maxScore} pts)
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => startPracticeRun()}
+                          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 whitespace-nowrap shrink-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                        >
+                          <Play className="h-4 w-4" aria-hidden="true" />
+                          <span>
+                            Play {WEEKLY_DIFFICULTIES[practiceDifficulty].tierLabel} Practice
+                          </span>
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={startDailyRun}
+                          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 whitespace-nowrap shrink-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                        >
+                          <span>Start Today&apos;s Lineup</span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => startPracticeRun()}
+                          className="inline-flex items-center gap-2 rounded-xl border border-[#D8D4CA] bg-white px-5 py-3.5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 whitespace-nowrap shrink-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                        >
+                          <span>
+                            Practice ({WEEKLY_DIFFICULTIES[practiceDifficulty].characterCount})
+                          </span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Practice Difficulty Selector below action buttons */}
+                  <div className="mt-6 border-t border-[#EAE7DF] pt-5">
                     <span className="block text-xs font-semibold text-zinc-700 mb-2">
                       Practice Run Difficulty
                     </span>
@@ -277,58 +330,6 @@ export default function App() {
                       {dailyLineup.difficulty.summary}).
                     </p>
                   </div>
-                </div>
-
-                {/* Primary Actions */}
-                <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#EAE7DF] pt-6">
-                  {todayRecord?.completed ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={startDailyRun}
-                        className="inline-flex items-center gap-2 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800 whitespace-nowrap shrink-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-                      >
-                        <CheckCircle2
-                          className="h-4 w-4 text-emerald-400"
-                          aria-hidden="true"
-                        />
-                        <span>
-                          View Today&apos;s Result ({todayRecord.result.totalScore}/
-                          {todayRecord.result.maxScore} pts)
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => startPracticeRun()}
-                        className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 whitespace-nowrap shrink-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-                      >
-                        <Play className="h-4 w-4" aria-hidden="true" />
-                        <span>
-                          Play {WEEKLY_DIFFICULTIES[practiceDifficulty].tierLabel} Practice
-                        </span>
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={startDailyRun}
-                        className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 whitespace-nowrap shrink-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
-                      >
-                        <span>Start Today&apos;s Lineup</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => startPracticeRun()}
-                        className="inline-flex items-center gap-2 rounded-xl border border-[#D8D4CA] bg-white px-5 py-3.5 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 whitespace-nowrap shrink-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                      >
-                        <span>
-                          Practice ({WEEKLY_DIFFICULTIES[practiceDifficulty].characterCount})
-                        </span>
-                      </button>
-                    </>
-                  )}
                 </div>
               </div>
 
