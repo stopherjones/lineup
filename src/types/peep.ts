@@ -175,6 +175,14 @@ export interface PlayerStats {
   history: Record<string, DailyProgress>;
 }
 
+export interface ArchiveEditionSummary {
+  editionNumber: number;
+  dateKey: string;
+  dateLabel: string;
+  difficulty: DifficultyConfig;
+  isToday: boolean;
+}
+
 export type GameState = 'TITLE_MENU' | 'OBSERVING' | 'RECREATING' | 'RESULT';
 export type BuilderCategory =
   | 'skin'

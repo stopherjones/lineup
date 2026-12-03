@@ -3,6 +3,7 @@ import { BookOpen, Volume2, VolumeX } from 'lucide-react';
 
 interface TopBarProps {
   onGoDaily: () => void;
+  onOpenArchive: () => void;
   onOpenRules: () => void;
   muted: boolean;
   onToggleMute: () => void;
@@ -10,13 +11,14 @@ interface TopBarProps {
 
 export const TopBar: React.FC<TopBarProps> = ({
   onGoDaily,
+  onOpenArchive,
   onOpenRules,
   muted,
   onToggleMute,
 }) => {
   return (
     <header className="w-full border-b border-[#E2DFD7] bg-[#F7F5F0]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         {/* Brand Wordmark */}
         <button
           type="button"
@@ -26,8 +28,16 @@ export const TopBar: React.FC<TopBarProps> = ({
           Lineup Daily
         </button>
 
-        {/* Utility Controls: Rules & Sound (icon-only on narrow screens) */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Utility Controls: Archive (always text-only), Rules & Sound */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenArchive}
+            className="inline-flex items-center justify-center rounded-lg border border-[#D8D4CA] bg-white px-3 sm:px-3.5 py-2 text-xs font-semibold text-zinc-800 transition-colors hover:bg-zinc-50 hover:border-zinc-400 whitespace-nowrap shrink-0 min-h-[40px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          >
+            Archive
+          </button>
+
           <button
             type="button"
             onClick={onOpenRules}

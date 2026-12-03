@@ -1,4 +1,5 @@
 import {
+  ArchiveEditionSummary,
   CharacterCard,
   ClothingColorId,
   ClothingStyleId,
@@ -251,11 +252,49 @@ export function getLocalDateKey(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+export const LAUNCH_DATE_KEY = '2026-12-01';
+
 export function getEditionNumber(dateKey: string): number {
-  const epoch = new Date('2026-12-02T00:00:00Z').getTime();
+  const epoch = new Date(`${LAUNCH_DATE_KEY}T00:00:00Z`).getTime();
   const current = new Date(`${dateKey}T00:00:00Z`).getTime();
   const diffDays = Math.floor((current - epoch) / (1000 * 60 * 60 * 24));
   return Math.max(1, diffDays + 1);
+}
+
+export function getArchiveEditions(todayKey: string): ArchiveEditionSummary[] {
+  const [startY, startM, startD] = LAUNCH_DATE_KEY.split('-').map(Number);
+  const [endY, endM, endD] = todayKey.split('-').map(Number);
+
+  const cursor = new Date(endY, endM - 1, endD);
+  const launch = new Date(startY, startM - 1, startD);
+  const editions: ArchiveEditionSummary[] = [];
+
+  // Guard against unexpected system clocks before launch date
+  if (cursor < launch) {
+    return [
+      {
+        editionNumber: 1,
+        dateKey: todayKey,
+        dateLabel: formatReadableDate(todayKey),
+        difficulty: getDifficultyForDate(todayKey),
+        isToday: true,
+      },
+    ];
+  }
+
+  while (cursor >= launch) {
+    const key = getLocalDateKey(cursor);
+    editions.push({
+      editionNumber: getEditionNumber(key),
+      dateKey: key,
+      dateLabel: formatReadableDate(key),
+      difficulty: getDifficultyForDate(key),
+      isToday: key === todayKey,
+    });
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  return editions;
 }
 
 export function formatReadableDate(dateKey: string): string {

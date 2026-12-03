@@ -3,8 +3,8 @@ import { motion } from 'motion/react';
 import {
   Check,
   Copy,
+  History,
   Minus,
-  RefreshCw,
   Share2,
   X,
 } from 'lucide-react';
@@ -22,7 +22,7 @@ interface ResultViewProps {
   guess: PeepConfig;
   result: EvaluationResult;
   observationSeconds: number;
-  onPlayPractice: () => void;
+  onOpenArchive: () => void;
 }
 
 export const ResultView: React.FC<ResultViewProps> = ({
@@ -30,7 +30,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
   guess,
   result,
   observationSeconds,
-  onPlayPractice,
+  onOpenArchive,
 }) => {
   const [copied, setCopied] = useState(false);
   const targetChar: CharacterCard =
@@ -125,11 +125,11 @@ export const ResultView: React.FC<ResultViewProps> = ({
             </button>
             <button
               type="button"
-              onClick={onPlayPractice}
+              onClick={onOpenArchive}
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 whitespace-nowrap shrink-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
             >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              <span>Play Practice Round</span>
+              <History className="h-4 w-4" aria-hidden="true" />
+              <span>Browse Archive</span>
             </button>
           </div>
         </div>

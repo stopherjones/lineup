@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArchiveModal } from './components/ArchiveModal';
 import { BuilderStudio } from './components/BuilderStudio';
 import { CarouselStage } from './components/CarouselStage';
 import { PeepPortrait } from './components/PeepPortrait';
@@ -9,12 +10,12 @@ import { TopBar } from './components/TopBar';
 import {
   generateDailyExampleCharacter,
   generateLineup,
+  getArchiveEditions,
   getLocalDateKey,
 } from './data/peepCatalog';
 import {
   DailyLineup,
   DailyProgress,
-  DifficultyLevelId,
   EvaluationResult,
   GameState,
   PeepConfig,
@@ -33,13 +34,6 @@ const INITIAL_STATS: PlayerStats = {
   totalScoreSum: 0,
   history: {},
 };
-
-const PRACTICE_TIERS: { id: DifficultyLevelId; label: string }[] = [
-  { id: 'monday', label: 'Easy (3)' },
-  { id: 'thursday', label: 'Medium (4)' },
-  { id: 'friday', label: 'Tricky (5)' },
-  { id: 'sunday', label: 'Expert (6)' },
-];
 
 function loadStats(): PlayerStats {
   try {
@@ -78,16 +72,20 @@ export default function App() {
     [todayKey, dailyLineup]
   );
 
+  const archiveEditions = useMemo(
+    () => getArchiveEditions(todayKey),
+    [todayKey]
+  );
+
   const [stats, setStats] = useState<PlayerStats>(() => loadStats());
   const [activeLineup, setActiveLineup] = useState<DailyLineup>(dailyLineup);
   const [gameState, setGameState] = useState<GameState>('TITLE_MENU');
-  const [practiceDifficulty, setPracticeDifficulty] =
-    useState<DifficultyLevelId>('thursday');
   const [observationSeconds, setObservationSeconds] = useState<number>(0);
   const [submittedGuess, setSubmittedGuess] = useState<PeepConfig | null>(null);
   const [submittedResult, setSubmittedResult] =
     useState<EvaluationResult | null>(null);
 
+  const [archiveOpen, setArchiveOpen] = useState(false);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [muted, setMuted] = useState(false);
 
@@ -112,13 +110,22 @@ export default function App() {
     setGameState('OBSERVING');
   };
 
-  const startPracticeRun = (tierId: DifficultyLevelId = practiceDifficulty) => {
+  const handleSelectArchiveEdition = (dateKey: string) => {
+    setArchiveOpen(false);
+    const chosenLineup =
+      dateKey === todayKey ? dailyLineup : generateLineup(dateKey, true);
+    setActiveLineup(chosenLineup);
+
+    const existingRecord = stats.history[dateKey];
+    if (existingRecord?.completed) {
+      setSubmittedGuess(existingRecord.guess);
+      setSubmittedResult(existingRecord.result);
+      setObservationSeconds(existingRecord.observationSeconds);
+      setGameState('RESULT');
+      return;
+    }
+
     soundFx.playCardFlip();
-    const randomSeed = `practice-${Date.now()}-${Math.floor(
-      Math.random() * 100000
-    )}`;
-    const practice = generateLineup(randomSeed, false, tierId);
-    setActiveLineup(practice);
     setSubmittedGuess(null);
     setSubmittedResult(null);
     setGameState('OBSERVING');
@@ -144,13 +151,15 @@ export default function App() {
     setGameState('RESULT');
 
     setStats((prev) => {
-      const isNewDailyCompletion =
-        activeLineup.isDaily && !prev.history[todayKey]?.completed;
+      const editionKey = activeLineup.seedKey;
+      const isNewEditionCompletion =
+        activeLineup.isDaily && !prev.history[editionKey]?.completed;
+      const isTodayEdition = activeLineup.isDaily && editionKey === todayKey;
 
       let nextStreak = prev.dailyStreak;
       let nextLastCompleted = prev.lastCompletedDate;
 
-      if (isNewDailyCompletion) {
+      if (isTodayEdition && isNewEditionCompletion) {
         const yesterdayKey = getPreviousDateKey(todayKey);
         nextStreak =
           prev.lastCompletedDate === yesterdayKey ? prev.dailyStreak + 1 : 1;
@@ -158,24 +167,29 @@ export default function App() {
       }
 
       const nextStats: PlayerStats = {
-        gamesPlayed: prev.gamesPlayed + 1,
+        gamesPlayed: isNewEditionCompletion
+          ? prev.gamesPlayed + 1
+          : prev.gamesPlayed,
         dailyStreak: nextStreak,
         lastCompletedDate: nextLastCompleted,
         bestScore: Math.max(prev.bestScore, evaluation.totalScore),
-        totalScoreSum: prev.totalScoreSum + evaluation.percentage,
-        history: activeLineup.isDaily
-          ? {
-              ...prev.history,
-              [todayKey]: {
-                dateKey: todayKey,
-                completed: true,
-                percentage: evaluation.percentage,
-                guess,
-                result: evaluation,
-                observationSeconds,
-              },
-            }
-          : prev.history,
+        totalScoreSum: isNewEditionCompletion
+          ? prev.totalScoreSum + evaluation.percentage
+          : prev.totalScoreSum,
+        history:
+          activeLineup.isDaily && isNewEditionCompletion
+            ? {
+                ...prev.history,
+                [editionKey]: {
+                  dateKey: editionKey,
+                  completed: true,
+                  percentage: evaluation.percentage,
+                  guess,
+                  result: evaluation,
+                  observationSeconds,
+                },
+              }
+            : prev.history,
       };
       saveStats(nextStats);
       return nextStats;
@@ -191,6 +205,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F7F5F0] text-zinc-900">
       <TopBar
         onGoDaily={goDailyHome}
+        onOpenArchive={() => setArchiveOpen(true)}
         onOpenRules={() => setRulesOpen(true)}
         muted={muted}
         onToggleMute={() => setMuted((m) => !m)}
@@ -235,7 +250,7 @@ export default function App() {
                   </p>
                 </div>
 
-                {/* Primary Daily Action + Practice Section */}
+                {/* Primary Daily Action */}
                 <div className="mt-8">
                   <div className="flex flex-wrap items-center gap-3">
                     {todayRecord?.completed ? (
@@ -264,44 +279,6 @@ export default function App() {
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </button>
                     )}
-                  </div>
-
-                  {/* Practice Difficulty Selector + Start practice button */}
-                  <div className="mt-6 border-t border-[#EAE7DF] pt-5">
-                    <span className="block text-xs font-semibold text-zinc-700 mb-2">
-                      Practice Run Difficulty
-                    </span>
-                    <div
-                      role="group"
-                      aria-label="Practice run difficulty"
-                      className="inline-flex flex-wrap rounded-xl bg-[#F3F1EC] p-1 gap-1"
-                    >
-                      {PRACTICE_TIERS.map((tier) => (
-                        <button
-                          key={tier.id}
-                          type="button"
-                          onClick={() => setPracticeDifficulty(tier.id)}
-                          className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 min-h-[40px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                            practiceDifficulty === tier.id
-                              ? 'bg-white text-zinc-950 shadow-sm'
-                              : 'text-zinc-600 hover:text-zinc-950'
-                          }`}
-                        >
-                          {tier.label}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="mt-3">
-                      <button
-                        type="button"
-                        onClick={() => startPracticeRun()}
-                        className="inline-flex items-center gap-2 rounded-xl border border-[#D8D4CA] bg-white px-5 py-3 text-sm font-semibold text-zinc-900 transition-colors hover:bg-zinc-50 hover:border-zinc-400 whitespace-nowrap shrink-0 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                      >
-                        <span>Start practice</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -385,6 +362,7 @@ export default function App() {
 
         {gameState === 'RECREATING' && (
           <BuilderStudio
+            key={activeLineup.seedKey}
             prompt={activeLineup.prompt}
             dateLabel={activeLineup.dateLabel}
             editionNumber={activeLineup.editionNumber}
@@ -399,7 +377,7 @@ export default function App() {
             guess={submittedGuess}
             result={submittedResult}
             observationSeconds={observationSeconds}
-            onPlayPractice={() => startPracticeRun()}
+            onOpenArchive={() => setArchiveOpen(true)}
           />
         )}
       </main>
@@ -423,6 +401,14 @@ export default function App() {
           storage.
         </p>
       </footer>
+
+      <ArchiveModal
+        open={archiveOpen}
+        onClose={() => setArchiveOpen(false)}
+        editions={archiveEditions}
+        history={stats.history}
+        onSelectEdition={handleSelectArchiveEdition}
+      />
 
       <RulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
     </div>
