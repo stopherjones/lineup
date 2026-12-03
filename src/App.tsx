@@ -396,8 +396,7 @@ export default function App() {
         <p className="mx-auto mt-2 max-w-3xl text-[11px] leading-relaxed text-zinc-500">
           Privacy statement: Lineup is a non-commercial, daily, browser-based
           observation and memory game. No personal data is asked for or
-          collected. There are no ads, and no cookies, tracking or analytical
-          tools. Streaks and scores are saved only in your browser&apos;s local
+          collected. There are no ads or cookies.I use GoatCounter, an open source web analytics platform, to measure site traffic without tracking any personal data. Streaks and scores are saved only in your browser&apos;s local
           storage.
         </p>
       </footer>
