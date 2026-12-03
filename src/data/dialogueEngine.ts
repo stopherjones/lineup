@@ -164,6 +164,17 @@ function getTraitRemarksForPeep(
       text: 'Found these crimson frames at a tiny vintage shop last week.',
       spoilsOwnTrait: true,
     });
+  } else if (peep.glasses === 'retro_3d') {
+    remarks.push({
+      text: pick(
+        [
+          'Walked right out of the matinee forgetting I still had these 3D glasses on.',
+          'Everything looks slightly red on the left and blue on the right today.',
+        ],
+        rng
+      ),
+      spoilsOwnTrait: true,
+    });
   } else if (
     peep.glasses === 'black_round' ||
     peep.glasses === 'tortoise_square' ||
@@ -219,6 +230,17 @@ function getTraitRemarksForPeep(
   } else if (peep.extra === 'hoop_earrings') {
     remarks.push({
       text: 'Nearly walked out the door without my gold hoops on.',
+      spoilsOwnTrait: true,
+    });
+  } else if (peep.extra === 'backpack') {
+    remarks.push({
+      text: pick(
+        [
+          'Packed my whole desk in this backpack—sketchbook, thermos, umbrella, everything.',
+          'My backpack weighs half as much as I do, yet I still forgot a pen.',
+        ],
+        rng
+      ),
       spoilsOwnTrait: true,
     });
   }
@@ -389,6 +411,38 @@ function buildPropertyAwarePairs(
         ],
       });
     }
+
+    if (b.peep.glasses === 'retro_3d') {
+      candidates.push({
+        indices: [i, i + 1],
+        lines: [
+          {
+            text: `Hold on ${b.name}, are those old-school paper 3D glasses?`,
+            spoilsOwnTrait: false,
+          },
+          {
+            text: `Sure are, ${a.name}—one lens red, one lens blue, zero regrets.`,
+            spoilsOwnTrait: true,
+          },
+        ],
+      });
+    }
+
+    if (b.peep.extra === 'backpack') {
+      candidates.push({
+        indices: [i, i + 1],
+        lines: [
+          {
+            text: `Heading on a weekend trip, ${b.name}? That pack looks ready for anything.`,
+            spoilsOwnTrait: false,
+          },
+          {
+            text: `Just a regular Tuesday commute, ${a.name}—my backpack holds too much spare gear.`,
+            spoilsOwnTrait: true,
+          },
+        ],
+      });
+    }
   }
 
   // Shuffle order so lost-and-found never dominates over style/banter pairs
@@ -520,6 +574,14 @@ const WITTY_STANDALONE_REMARKS: string[] = [
   'Remind me to buy basil, or I will be eating plain pasta again.',
 ];
 
+export function getSingleCharacterSpeech(peep: PeepConfig, rng: Rng): string {
+  const remarks = getTraitRemarksForPeep(peep, rng);
+  if (remarks.length > 0 && rng() < 0.7) {
+    return pick(remarks, rng).text;
+  }
+  return pick(WITTY_STANDALONE_REMARKS, rng);
+}
+
 export function assignLineupDialogue(
   characters: CharacterCard[],
   rng: Rng
@@ -539,15 +601,20 @@ export function assignLineupDialogue(
     const availableArcs = SLICE_OF_LIFE_CONVERSATIONS.filter(
       (c) => c.slotsNeeded <= characters.length
     );
-    const arc = pick(availableArcs, rng);
-    usedArc = arc;
-    const maxStart = characters.length - arc.slotsNeeded;
-    const startIdx = Math.floor(rng() * (maxStart + 1));
-    const participants = characters.slice(startIdx, startIdx + arc.slotsNeeded);
-    const lines = arc.build(participants);
-    lines.forEach((line, offset) => {
-      result.set(startIdx + offset, line);
-    });
+    if (availableArcs.length > 0) {
+      const arc = pick(availableArcs, rng);
+      usedArc = arc;
+      const maxStart = characters.length - arc.slotsNeeded;
+      const startIdx = Math.floor(rng() * (maxStart + 1));
+      const participants = characters.slice(
+        startIdx,
+        startIdx + arc.slotsNeeded
+      );
+      const lines = arc.build(participants);
+      lines.forEach((line, offset) => {
+        result.set(startIdx + offset, line);
+      });
+    }
   }
 
   // On larger casts (5–7 characters), add a second distinct adjacent conversation if room allows

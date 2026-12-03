@@ -30,15 +30,14 @@ export type GlassesStyleId =
   | 'wire_aviator'
   | 'dark_sunglasses'
   | 'cat_eye'
-  | 'monocle';
+  | 'monocle'
+  | 'retro_3d';
 
 export type FacialHairId =
   | 'none'
-  | 'mustache'
   | 'handlebar'
   | 'goatee'
-  | 'full_beard'
-  | 'stubble';
+  | 'full_beard';
 
 export type ClothingStyleId =
   | 'striped_jumper'
@@ -65,8 +64,8 @@ export type ExtraDetailId =
   | 'scarf'
   | 'headphones'
   | 'hoop_earrings'
-  | 'freckles'
-  | 'bowtie';
+  | 'bowtie'
+  | 'backpack';
 
 export interface PeepConfig {
   skinTone: SkinToneId;
@@ -110,8 +109,7 @@ export interface DifficultyConfig {
   dayName: string;
   tierLabel: string;
   characterCount: number;
-  maxOptionalTraits: 1 | 2 | 3;
-  optionalChance: number;
+  optionalTraitCount: 0 | 1 | 2;
   summary: string;
 }
 

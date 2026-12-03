@@ -266,7 +266,7 @@ export const ResultView: React.FC<ResultViewProps> = ({
                 ? 'lg:grid-cols-4'
                 : lineup.characters.length === 5
                   ? 'lg:grid-cols-5'
-                  : 'lg:grid-cols-3 xl:grid-cols-4'
+                  : 'lg:grid-cols-3'
           }`}
         >
           {lineup.characters.map((char, idx) => {

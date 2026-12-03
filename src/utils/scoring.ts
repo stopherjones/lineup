@@ -33,6 +33,7 @@ const GLASSES_GROUPS: Record<string, string> = {
   cat_eye: 'prescription',
   dark_sunglasses: 'shades',
   monocle: 'specialty',
+  retro_3d: 'specialty',
 };
 
 export function evaluateRecreation(

@@ -269,6 +269,38 @@ export const GlassesTraitIcon: React.FC<{ styleId: GlassesStyleId }> = ({
           />
         </g>
       )}
+      {styleId === 'retro_3d' && (
+        <g strokeLinejoin="round">
+          <path
+            d="M 3 12 L 7 8 L 41 8 L 45 12 L 43 15 L 42 23 L 28 23 L 24 19 L 20 23 L 6 23 L 5 15 Z"
+            fill="#F8FAFC"
+            stroke={INK}
+            strokeWidth="1.8"
+          />
+          <rect
+            x="8"
+            y="11"
+            width="12"
+            height="9"
+            rx="1"
+            fill="#EF4444"
+            fillOpacity="0.72"
+            stroke={INK}
+            strokeWidth="1.4"
+          />
+          <rect
+            x="28"
+            y="11"
+            width="12"
+            height="9"
+            rx="1"
+            fill="#2563EB"
+            fillOpacity="0.72"
+            stroke={INK}
+            strokeWidth="1.4"
+          />
+        </g>
+      )}
     </svg>
   );
 };
@@ -306,15 +338,6 @@ export const FacialHairTraitIcon: React.FC<FacialHairIconProps> = ({
           strokeLinecap="round"
         />
       )}
-      {styleId === 'mustache' && (
-        <path
-          d="M 15 21 C 17 17 22 18 24 20 C 26 18 31 17 33 21 C 30 23 26 22 24 21 C 22 22 18 23 15 21 Z"
-          fill={hairHex}
-          stroke={INK}
-          strokeWidth="1.7"
-          strokeLinejoin="round"
-        />
-      )}
       {styleId === 'handlebar' && (
         <path
           d="M 10 19 C 11 24 18 22 24 20 C 30 22 37 24 38 19 C 36 22 31 19 24 18 C 17 19 12 22 10 19 Z"
@@ -341,23 +364,6 @@ export const FacialHairTraitIcon: React.FC<FacialHairIconProps> = ({
           strokeWidth="1.8"
           strokeLinejoin="round"
         />
-      )}
-      {styleId === 'stubble' && (
-        <g fill={hairHex}>
-          {[
-            [14, 21],
-            [17, 26],
-            [21, 29],
-            [24, 30],
-            [27, 29],
-            [31, 26],
-            [34, 21],
-            [20, 24],
-            [28, 24],
-          ].map(([cx, cy], i) => (
-            <circle key={i} cx={cx} cy={cy} r="1.3" />
-          ))}
-        </g>
       )}
     </svg>
   );
@@ -656,29 +662,44 @@ export const ExtraTraitIcon: React.FC<{ styleId: ExtraDetailId }> = ({
           />
         </g>
       )}
-      {styleId === 'freckles' && (
-        <g>
-          <path
-            d="M 10 13 C 10 26 16 32 24 32 C 32 32 38 26 38 13"
-            fill="#F4F1EA"
-            stroke="#A1A1AA"
-            strokeWidth="1.5"
-          />
-          <g fill="#A85D3B">
-            <circle cx="17" cy="20" r="1.7" />
-            <circle cx="20" cy="22" r="1.5" />
-            <circle cx="15" cy="23" r="1.4" />
-            <circle cx="31" cy="20" r="1.7" />
-            <circle cx="28" cy="22" r="1.5" />
-            <circle cx="33" cy="23" r="1.4" />
-          </g>
-        </g>
-      )}
       {styleId === 'bowtie' && (
         <g fill="#C0392B" stroke={INK} strokeWidth="2" strokeLinejoin="round">
           <path d="M 24 20 L 10 12 L 10 28 Z" />
           <path d="M 24 20 L 38 12 L 38 28 Z" />
           <circle cx="24" cy="20" r="3.5" fill="#962A1F" />
+        </g>
+      )}
+      {styleId === 'backpack' && (
+        <g strokeLinejoin="round">
+          {/* Top loop */}
+          <path
+            d="M 20 8 C 20 4 28 4 28 8"
+            stroke={INK}
+            strokeWidth="2"
+          />
+          {/* Pack body */}
+          <rect
+            x="13"
+            y="8"
+            width="22"
+            height="26"
+            rx="5"
+            fill="#C26A3D"
+            stroke={INK}
+            strokeWidth="2"
+          />
+          {/* Front pocket */}
+          <rect
+            x="16"
+            y="20"
+            width="16"
+            height="10"
+            rx="2.5"
+            fill="#A3522B"
+            stroke={INK}
+            strokeWidth="1.6"
+          />
+          <line x1="16" y1="23" x2="32" y2="23" stroke="#E9B949" strokeWidth="1.6" />
         </g>
       )}
     </svg>

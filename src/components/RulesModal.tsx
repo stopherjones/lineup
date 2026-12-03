@@ -16,7 +16,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
       aria-modal="true"
       aria-labelledby="rules-modal-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-[#DDD9CE] bg-white p-6 shadow-xl sm:p-8">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-[#DDD9CE] bg-white p-6 shadow-xl sm:p-8">
         <div className="flex items-start justify-between gap-4 border-b border-[#EAE7DF] pb-4">
           <h2
             id="rules-modal-title"
@@ -39,9 +39,10 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
             <span className="font-semibold text-zinc-950">
               01. Weekly difficulty curve (Monday to Sunday).
             </span>{' '}
-            Monday starts easy with 3 characters and light details, building day
-            by day up to Sunday&apos;s 7-character expert lineup with full
-            combinations of eyewear, facial hair, and extras.
+            Monday starts with 3 characters using skin, hair, and clothing
+            only, building across the week up to Sunday&apos;s 6-character
+            expert lineup with +2 extra elements from glasses, facial hair, or
+            extras.
           </li>
           <li>
             <span className="font-semibold text-zinc-950">
@@ -61,6 +62,16 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
             absent trait empty earns 0/0 rather than bonus points.
           </li>
         </ol>
+
+        <div className="mt-6 rounded-xl border border-[#EAE7DF] bg-[#FAF9F5] p-4 text-xs leading-relaxed text-zinc-600">
+          <p className="font-semibold text-zinc-900">Privacy statement</p>
+          <p className="mt-1">
+            Lineup is a non-commercial, daily, browser-based observation and
+            memory game. No personal data is asked for or collected. There are
+            no ads, and no cookies, tracking or analytical tools. Streaks and
+            scores are saved only in your browser&apos;s local storage.
+          </p>
+        </div>
 
         <div className="mt-6 flex justify-end">
           <button

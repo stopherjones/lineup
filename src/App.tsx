@@ -7,6 +7,7 @@ import { ResultView } from './components/ResultView';
 import { RulesModal } from './components/RulesModal';
 import { TopBar } from './components/TopBar';
 import {
+  generateDailyExampleCharacter,
   generateLineup,
   getLocalDateKey,
 } from './data/peepCatalog';
@@ -33,23 +34,11 @@ const INITIAL_STATS: PlayerStats = {
   history: {},
 };
 
-const HERO_PREVIEW_PEEP: PeepConfig = {
-  skinTone: 'warm_sand',
-  hairStyle: 'curly_afro',
-  hairColor: 'chestnut',
-  face: 'calm',
-  glasses: 'black_round',
-  facialHair: 'mustache',
-  clothingStyle: 'striped_jumper',
-  clothingColor: 'navy',
-  extra: 'scarf',
-};
-
 const PRACTICE_TIERS: { id: DifficultyLevelId; label: string }[] = [
   { id: 'monday', label: 'Easy (3)' },
-  { id: 'wednesday', label: 'Medium (4)' },
-  { id: 'thursday', label: 'Tricky (5)' },
-  { id: 'sunday', label: 'Expert (7)' },
+  { id: 'thursday', label: 'Medium (4)' },
+  { id: 'friday', label: 'Tricky (5)' },
+  { id: 'sunday', label: 'Expert (6)' },
 ];
 
 function loadStats(): PlayerStats {
@@ -80,6 +69,14 @@ function getPreviousDateKey(dateKey: string): string {
 export default function App() {
   const todayKey = useMemo(() => getLocalDateKey(), []);
   const dailyLineup = useMemo(() => generateLineup(todayKey, true), [todayKey]);
+  const exampleCharacter = useMemo(
+    () =>
+      generateDailyExampleCharacter(
+        todayKey,
+        dailyLineup.characters.map((c) => c.name)
+      ),
+    [todayKey, dailyLineup]
+  );
 
   const [stats, setStats] = useState<PlayerStats>(() => loadStats());
   const [activeLineup, setActiveLineup] = useState<DailyLineup>(dailyLineup);
@@ -234,7 +231,7 @@ export default function App() {
                   </p>
                   <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-zinc-500">
                     Difficulty builds across the week from Monday&apos;s 3-person
-                    warm-up to Sunday&apos;s 7-person expert lineup.
+                    warm-up to Sunday&apos;s 6-person expert lineup.
                   </p>
                 </div>
 
@@ -309,26 +306,30 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Right Specimen Showcase */}
-              <div className="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-[#DDD9CE] bg-white p-7 shadow-sm sm:p-8">
-                <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+              {/* Right Example Showcase */}
+              <div className="lg:col-span-5 flex flex-col rounded-2xl border border-[#DDD9CE] bg-white p-7 shadow-sm sm:p-8">
+                <div className="text-xs font-medium text-zinc-500">
                   <span>Example</span>
                 </div>
 
-                <div className="my-5 flex flex-col items-center">
+                <div className="flex flex-1 flex-col items-center justify-center py-5">
                   <div className="w-full max-w-[235px] overflow-hidden rounded-2xl border-2 border-zinc-900 bg-[#F3F1EC] p-2">
                     <PeepPortrait
-                      peep={HERO_PREVIEW_PEEP}
-                      backdropHex="#EAE6DC"
+                      peep={exampleCharacter.peep}
+                      backdropHex={exampleCharacter.backdropHex}
                       className="aspect-[320/340] w-full"
                     />
                   </div>
-                  <div className="mt-4 w-full rounded-xl border-2 border-zinc-900 bg-[#FAF9F5] px-4 py-3 text-center">
-                    <p className="text-sm font-medium text-zinc-900">
-                      &ldquo;Wrapped this red scarf twice—definitely the right
-                      call today.&rdquo;
-                    </p>
-                  </div>
+                  <p className="font-display mt-3.5 text-2xl font-bold tracking-tight text-zinc-950">
+                    {exampleCharacter.name}
+                  </p>
+                  {exampleCharacter.speechBubble && (
+                    <div className="mt-3 w-full rounded-xl border-2 border-zinc-900 bg-[#FAF9F5] px-4 py-3 text-center">
+                      <p className="text-sm font-medium text-zinc-900">
+                        &ldquo;{exampleCharacter.speechBubble}&rdquo;
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -413,6 +414,13 @@ export default function App() {
           >
             About Me
           </a>
+        </p>
+        <p className="mx-auto mt-2 max-w-3xl text-[11px] leading-relaxed text-zinc-500">
+          Privacy statement: Lineup is a non-commercial, daily, browser-based
+          observation and memory game. No personal data is asked for or
+          collected. There are no ads, and no cookies, tracking or analytical
+          tools. Streaks and scores are saved only in your browser&apos;s local
+          storage.
         </p>
       </footer>
 

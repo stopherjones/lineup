@@ -15,7 +15,11 @@ import {
   PeepConfig,
   SkinToneId,
 } from '../types/peep';
-import { AssignedSpeech, assignLineupDialogue } from './dialogueEngine';
+import {
+  AssignedSpeech,
+  assignLineupDialogue,
+  getSingleCharacterSpeech,
+} from './dialogueEngine';
 
 export interface SwatchOption<T extends string> {
   id: T;
@@ -36,63 +40,56 @@ export const WEEKLY_DIFFICULTIES: Record<DifficultyLevelId, DifficultyConfig> = 
     dayName: 'Monday',
     tierLabel: 'Easy',
     characterCount: 3,
-    maxOptionalTraits: 1,
-    optionalChance: 0.35,
-    summary: '3 characters · light accessories',
+    optionalTraitCount: 0,
+    summary: '3 characters · skin, hair & clothing only',
   },
   tuesday: {
     id: 'tuesday',
     dayName: 'Tuesday',
     tierLabel: 'Light',
-    characterCount: 4,
-    maxOptionalTraits: 1,
-    optionalChance: 0.45,
-    summary: '4 characters · light accessories',
+    characterCount: 3,
+    optionalTraitCount: 1,
+    summary: '3 characters · +1 extra element',
   },
   wednesday: {
     id: 'wednesday',
     dayName: 'Wednesday',
     tierLabel: 'Moderate',
     characterCount: 4,
-    maxOptionalTraits: 2,
-    optionalChance: 0.45,
-    summary: '4 characters · moderate details',
+    optionalTraitCount: 0,
+    summary: '4 characters · skin, hair & clothing only',
   },
   thursday: {
     id: 'thursday',
     dayName: 'Thursday',
-    tierLabel: 'Tricky',
-    characterCount: 5,
-    maxOptionalTraits: 2,
-    optionalChance: 0.5,
-    summary: '5 characters · layered details',
+    tierLabel: 'Medium',
+    characterCount: 4,
+    optionalTraitCount: 1,
+    summary: '4 characters · +1 extra element',
   },
   friday: {
     id: 'friday',
     dayName: 'Friday',
-    tierLabel: 'Challenging',
+    tierLabel: 'Tricky',
     characterCount: 5,
-    maxOptionalTraits: 3,
-    optionalChance: 0.55,
-    summary: '5 characters · full trait combinations',
+    optionalTraitCount: 1,
+    summary: '5 characters · +1 extra element',
   },
   saturday: {
     id: 'saturday',
     dayName: 'Saturday',
     tierLabel: 'Hard',
     characterCount: 6,
-    maxOptionalTraits: 3,
-    optionalChance: 0.62,
-    summary: '6 characters · full trait combinations',
+    optionalTraitCount: 1,
+    summary: '6 characters · +1 extra element',
   },
   sunday: {
     id: 'sunday',
     dayName: 'Sunday',
     tierLabel: 'Expert',
-    characterCount: 7,
-    maxOptionalTraits: 3,
-    optionalChance: 0.68,
-    summary: '7 characters · full trait combinations',
+    characterCount: 6,
+    optionalTraitCount: 2,
+    summary: '6 characters · +2 extra elements',
   },
 };
 
@@ -151,15 +148,14 @@ export const GLASSES_STYLES: LabelOption<GlassesStyleId>[] = [
   { id: 'dark_sunglasses', label: 'Dark Sunglasses' },
   { id: 'cat_eye', label: 'Crimson Cat-Eye' },
   { id: 'monocle', label: 'Gold Monocle' },
+  { id: 'retro_3d', label: 'Retro 3D' },
 ];
 
 export const FACIAL_HAIR_STYLES: LabelOption<FacialHairId>[] = [
   { id: 'none', label: 'Clean Shaven' },
-  { id: 'mustache', label: 'Neat Mustache' },
   { id: 'handlebar', label: 'Handlebar' },
   { id: 'goatee', label: 'Goatee' },
   { id: 'full_beard', label: 'Full Beard' },
-  { id: 'stubble', label: 'Light Stubble' },
 ];
 
 export const CLOTHING_STYLES: LabelOption<ClothingStyleId>[] = [
@@ -189,8 +185,8 @@ export const EXTRA_DETAILS: LabelOption<ExtraDetailId>[] = [
   { id: 'scarf', label: 'Knit Scarf' },
   { id: 'headphones', label: 'Headphones' },
   { id: 'hoop_earrings', label: 'Gold Hoops' },
-  { id: 'freckles', label: 'Freckles' },
   { id: 'bowtie', label: 'Crisp Bowtie' },
+  { id: 'backpack', label: 'Backpack' },
 ];
 
 export const DEFAULT_PEEP: PeepConfig = {
@@ -246,7 +242,7 @@ const BACKDROP_SWATCHES = [
   '#EFEAD8',
 ];
 
-const ORDINAL_WORDS = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
+const ORDINAL_WORDS = ['1st', '2nd', '3rd', '4th', '5th', '6th'];
 
 export function getLocalDateKey(date: Date = new Date()): string {
   const year = date.getFullYear();
@@ -381,8 +377,8 @@ function generateDistinctPeep(
     const clothingColor = pick(CLOTHING_COLORS, rng).id;
     const skinTone = pick(SKIN_TONES, rng).id;
 
-    // Select optional trait slots capped by the weekly difficulty tier
-    const optionalSlots = shuffle(
+    // Pick exact number of optional elements specified by the day's difficulty
+    const availableSlots = shuffle(
       (['glasses', 'facialHair', 'extra'] as const).filter((slot) => {
         if (slot === 'facialHair' && archetype === 'fem') return false;
         return true;
@@ -390,15 +386,13 @@ function generateDistinctPeep(
       rng
     );
 
+    const chosenSlots = availableSlots.slice(0, difficulty.optionalTraitCount);
+
     let glasses: GlassesStyleId = 'none';
     let facialHair: FacialHairId = 'none';
     let extra: ExtraDetailId = 'none';
-    let activeOptionalCount = 0;
 
-    for (const slot of optionalSlots) {
-      if (activeOptionalCount >= difficulty.maxOptionalTraits) break;
-      if (rng() > difficulty.optionalChance) continue;
-
+    for (const slot of chosenSlots) {
       if (slot === 'glasses') {
         const glassesPool = GLASSES_STYLES.filter((g) => {
           if (g.id === 'none') return false;
@@ -406,11 +400,9 @@ function generateDistinctPeep(
           return true;
         });
         glasses = pick(glassesPool, rng).id;
-        activeOptionalCount++;
       } else if (slot === 'facialHair') {
         const fhPool = FACIAL_HAIR_STYLES.filter((f) => f.id !== 'none');
         facialHair = pick(fhPool, rng).id;
-        activeOptionalCount++;
       } else if (slot === 'extra') {
         const extraPool = EXTRA_DETAILS.filter((e) => {
           if (e.id === 'none') return false;
@@ -420,7 +412,6 @@ function generateDistinctPeep(
           return true;
         });
         extra = pick(extraPool, rng).id;
-        activeOptionalCount++;
       }
     }
 
@@ -461,7 +452,7 @@ function generateDistinctPeep(
   };
 }
 
-function buildSpoilerFreePrompt(
+function buildPrompt(
   characters: CharacterCard[],
   speechMap: Map<number, AssignedSpeech>,
   rng: () => number
@@ -517,7 +508,7 @@ export function generateLineup(
       ? getDifficultyForDate(seedKey)
       : WEEKLY_DIFFICULTIES.thursday;
 
-  const rng = createRng(`lineup-daily-v4::${seedKey}::${difficulty.id}`);
+  const rng = createRng(`lineup-daily-v5::${seedKey}::${difficulty.id}`);
   const backdrops = shuffle(BACKDROP_SWATCHES, rng);
   const usedNames = new Set<string>();
   const characters: CharacterCard[] = [];
@@ -538,7 +529,7 @@ export function generateLineup(
     characters[idx].speechBubble = speech.text;
   });
 
-  const prompt = buildSpoilerFreePrompt(characters, speechMap, rng);
+  const prompt = buildPrompt(characters, speechMap, rng);
 
   return {
     seedKey,
@@ -548,5 +539,27 @@ export function generateLineup(
     difficulty,
     characters,
     prompt,
+  };
+}
+
+export function generateDailyExampleCharacter(
+  dateKey: string,
+  excludeNames: string[] = []
+): CharacterCard {
+  const rng = createRng(`lineup-daily-example-v1::${dateKey}`);
+  const usedNames = new Set<string>(excludeNames);
+  const { name, archetype } = pickCoherentNameAndStyle(rng, usedNames);
+  const showcaseDifficulty =
+    rng() < 0.5 ? WEEKLY_DIFFICULTIES.thursday : WEEKLY_DIFFICULTIES.sunday;
+  const peep = generateDistinctPeep(rng, [], showcaseDifficulty, archetype);
+  const backdropHex = pick(BACKDROP_SWATCHES, rng);
+  const speechBubble = getSingleCharacterSpeech(peep, rng);
+
+  return {
+    id: `example-${dateKey}`,
+    name,
+    backdropHex,
+    peep,
+    speechBubble,
   };
 }

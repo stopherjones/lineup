@@ -85,6 +85,26 @@ export const PeepPortrait: React.FC<PeepPortraitProps> = ({
         />
       )}
 
+      {/* Backpack peeking behind shoulders */}
+      {peep.extra === 'backpack' && (
+        <g>
+          <path
+            d="M 48 256 C 46 218 68 202 96 204 L 96 310 L 52 310 Z"
+            fill="#C26A3D"
+            stroke={INK}
+            strokeWidth={SW}
+            strokeLinejoin="round"
+          />
+          <path
+            d="M 272 256 C 274 218 252 202 224 204 L 224 310 L 268 310 Z"
+            fill="#C26A3D"
+            stroke={INK}
+            strokeWidth={SW}
+            strokeLinejoin="round"
+          />
+        </g>
+      )}
+
       {/* 2. BODY & CLOTHING */}
       <g>
         <path
@@ -313,6 +333,28 @@ export const PeepPortrait: React.FC<PeepPortraitProps> = ({
               ))}
             </g>
           )}
+          {/* Backpack front straps clipped cleanly to torso */}
+          {peep.extra === 'backpack' && (
+            <g>
+              <path
+                d="M 90 210 L 112 206 C 115 248 112 296 98 345 L 74 345 C 86 296 92 250 90 210 Z"
+                fill="#A3522B"
+                stroke={INK}
+                strokeWidth="2.8"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M 230 210 L 208 206 C 205 248 208 296 222 345 L 246 345 C 234 296 228 250 230 210 Z"
+                fill="#A3522B"
+                stroke={INK}
+                strokeWidth="2.8"
+                strokeLinejoin="round"
+              />
+              {/* Strap buckles & chest clip */}
+              <rect x="82" y="286" width="22" height="10" rx="2.5" fill="#E9B949" stroke={INK} strokeWidth="2" />
+              <rect x="216" y="286" width="22" height="10" rx="2.5" fill="#E9B949" stroke={INK} strokeWidth="2" />
+            </g>
+          )}
         </g>
 
         <path
@@ -430,41 +472,7 @@ export const PeepPortrait: React.FC<PeepPortraitProps> = ({
         strokeLinejoin="round"
       />
 
-      {/* Freckles */}
-      {peep.extra === 'freckles' && (
-        <g fill="#A85D3B" opacity="0.72">
-          <circle cx="132" cy="144" r="1.7" />
-          <circle cx="139" cy="147" r="1.5" />
-          <circle cx="128" cy="149" r="1.4" />
-          <circle cx="188" cy="144" r="1.7" />
-          <circle cx="181" cy="147" r="1.5" />
-          <circle cx="192" cy="149" r="1.4" />
-        </g>
-      )}
-
       {/* 6. FACIAL HAIR */}
-      {peep.facialHair === 'stubble' && (
-        <g fill={hairHex} opacity="0.55">
-          {[
-            [124, 158],
-            [130, 168],
-            [138, 176],
-            [148, 182],
-            [160, 184],
-            [172, 182],
-            [182, 176],
-            [190, 168],
-            [196, 158],
-            [140, 166],
-            [180, 166],
-            [154, 176],
-            [166, 176],
-          ].map(([cx, cy], idx) => (
-            <circle key={idx} cx={cx} cy={cy} r="1.6" />
-          ))}
-        </g>
-      )}
-
       {peep.facialHair === 'full_beard' && (
         <path
           d="M 111 134 C 110 176 130 202 160 202 C 190 202 210 176 209 134 C 204 146 196 154 184 156 C 175 152 145 152 136 156 C 124 154 116 146 111 134 Z"
@@ -508,17 +516,7 @@ export const PeepPortrait: React.FC<PeepPortraitProps> = ({
         />
       </g>
 
-      {/* Mustache / Handlebar */}
-      {peep.facialHair === 'mustache' && (
-        <path
-          d="M 141 157 C 146 150 156 151 160 155 C 164 151 174 150 179 157 C 173 160 165 159 160 157 C 155 159 147 160 141 157 Z"
-          fill={hairHex}
-          stroke={INK}
-          strokeWidth="2.4"
-          strokeLinejoin="round"
-        />
-      )}
-
+      {/* Handlebar */}
       {peep.facialHair === 'handlebar' && (
         <path
           d="M 131 153 C 132 162 146 160 160 155 C 174 160 188 162 189 153 C 186 158 176 153 160 150 C 144 153 134 158 131 153 Z"
@@ -636,6 +634,42 @@ export const PeepPortrait: React.FC<PeepPortraitProps> = ({
             strokeWidth="1.8"
             strokeDasharray="3 3"
             strokeLinecap="round"
+          />
+        </g>
+      )}
+
+      {peep.glasses === 'retro_3d' && (
+        <g strokeLinejoin="round">
+          {/* Paper 3D frame */}
+          <path
+            d="M 110 124 L 118 115 L 202 115 L 210 124 L 204 128 L 201 141 L 168 141 L 160 132 L 152 141 L 119 141 L 116 128 Z"
+            fill="#F8FAFC"
+            stroke={INK}
+            strokeWidth="2.8"
+          />
+          {/* Left red lens */}
+          <rect
+            x="123"
+            y="119"
+            width="28"
+            height="18"
+            rx="2"
+            fill="#EF4444"
+            fillOpacity="0.68"
+            stroke={INK}
+            strokeWidth="2"
+          />
+          {/* Right blue lens */}
+          <rect
+            x="169"
+            y="119"
+            width="28"
+            height="18"
+            rx="2"
+            fill="#2563EB"
+            fillOpacity="0.68"
+            stroke={INK}
+            strokeWidth="2"
           />
         </g>
       )}
