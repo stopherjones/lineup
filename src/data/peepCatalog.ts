@@ -347,44 +347,47 @@ export function getLabel<T extends string>(
   return list.find((item) => item.id === id)?.label ?? id;
 }
 
-type PresentationArchetype = 'masc' | 'fem' | 'fluid';
+type PresentationArchetype = 'masc' | 'fem';
 
-function pickCoherentNameAndStyle(
+function pickArchetype(rng: () => number): PresentationArchetype {
+  return rng() < 0.5 ? 'masc' : 'fem';
+}
+
+function pickNameForPeep(
   rng: () => number,
-  usedNames: Set<string>
-): { name: string; archetype: PresentationArchetype } {
-  const roll = rng();
-  const archetype: PresentationArchetype =
-    roll < 0.43 ? 'masc' : roll < 0.86 ? 'fem' : 'fluid';
-
+  usedNames: Set<string>,
+  archetype: PresentationArchetype,
+  peep: PeepConfig
+): string {
   let pool: string[];
-  if (archetype === 'masc') {
+
+  if (peep.hairStyle === 'short_crop' || peep.facialHair !== 'none') {
+    pool = MASCULINE_NAMES;
+  } else if (peep.hairStyle === 'long_wavy') {
+    pool = FEMININE_NAMES;
+  } else if (archetype === 'masc') {
     pool =
-      rng() < 0.88
+      rng() < 0.9
         ? MASCULINE_NAMES
         : [...MASCULINE_NAMES, ...GENDER_NEUTRAL_NAMES];
-  } else if (archetype === 'fem') {
-    pool =
-      rng() < 0.88
-        ? FEMININE_NAMES
-        : [...FEMININE_NAMES, ...GENDER_NEUTRAL_NAMES];
   } else {
     pool =
-      rng() < 0.7
-        ? GENDER_NEUTRAL_NAMES
-        : [...MASCULINE_NAMES, ...FEMININE_NAMES, ...GENDER_NEUTRAL_NAMES];
+      rng() < 0.9
+        ? FEMININE_NAMES
+        : [...FEMININE_NAMES, ...GENDER_NEUTRAL_NAMES];
   }
 
   const available = pool.filter((n) => !usedNames.has(n));
   const fallbackPool = [
+    ...(archetype === 'masc' ? MASCULINE_NAMES : FEMININE_NAMES),
+    ...GENDER_NEUTRAL_NAMES,
     ...MASCULINE_NAMES,
     ...FEMININE_NAMES,
-    ...GENDER_NEUTRAL_NAMES,
   ].filter((n) => !usedNames.has(n));
 
   const name = pick(available.length > 0 ? available : fallbackPool, rng);
   usedNames.add(name);
-  return { name, archetype };
+  return name;
 }
 
 function generateDistinctPeep(
@@ -396,17 +399,32 @@ function generateDistinctPeep(
   const pickHairForArchetype = (): HairStyleId => {
     if (archetype === 'masc') {
       return pick(
-        ['short_crop', 'short_crop', 'curly_afro', 'beanie', 'long_wavy'],
+        [
+          'short_crop',
+          'short_crop',
+          'short_crop',
+          'short_crop',
+          'beanie',
+          'beanie',
+          'beanie',
+          'curly_afro',
+        ],
         rng
       );
     }
-    if (archetype === 'fem') {
-      return pick(
-        ['long_wavy', 'long_wavy', 'curly_afro', 'beanie', 'short_crop'],
-        rng
-      );
-    }
-    return pick(HAIR_STYLES, rng).id;
+    return pick(
+      [
+        'long_wavy',
+        'long_wavy',
+        'long_wavy',
+        'long_wavy',
+        'curly_afro',
+        'curly_afro',
+        'curly_afro',
+        'beanie',
+      ],
+      rng
+    );
   };
 
   for (let attempt = 0; attempt < 45; attempt++) {
@@ -553,8 +571,9 @@ export function generateLineup(
   const characters: CharacterCard[] = [];
 
   for (let i = 0; i < difficulty.characterCount; i++) {
-    const { name, archetype } = pickCoherentNameAndStyle(rng, usedNames);
+    const archetype = pickArchetype(rng);
     const peep = generateDistinctPeep(rng, characters, difficulty, archetype);
+    const name = pickNameForPeep(rng, usedNames, archetype, peep);
     characters.push({
       id: `${seedKey}-char-${i}`,
       name,
@@ -587,10 +606,11 @@ export function generateDailyExampleCharacter(
 ): CharacterCard {
   const rng = createRng(`lineup-daily-example-v1::${dateKey}`);
   const usedNames = new Set<string>(excludeNames);
-  const { name, archetype } = pickCoherentNameAndStyle(rng, usedNames);
+  const archetype = pickArchetype(rng);
   const showcaseDifficulty =
     rng() < 0.5 ? WEEKLY_DIFFICULTIES.thursday : WEEKLY_DIFFICULTIES.sunday;
   const peep = generateDistinctPeep(rng, [], showcaseDifficulty, archetype);
+  const name = pickNameForPeep(rng, usedNames, archetype, peep);
   const backdropHex = pick(BACKDROP_SWATCHES, rng);
   const speechBubble = getSingleCharacterSpeech(peep, rng);
 
